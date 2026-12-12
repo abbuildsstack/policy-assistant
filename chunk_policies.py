@@ -1,11 +1,14 @@
 from load_docs import load_docs
 
 def make_chunk(filename, title, heading, lines):
-    body = '\n'.join(lines).strip()
+    body = "\n".join(lines).strip()
     return {
         "source": filename,
+        "doc_id": filename.removesuffix(".md"),
         "section": heading,
-        "text": f"{title} - {heading}\n{body}",
+        "number": heading.split(".")[0],
+        "body": body,
+        "text": title + " - " + heading + "\n" + body,
     }
 
 def chunk_policy(filename, text):

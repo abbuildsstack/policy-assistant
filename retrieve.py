@@ -8,7 +8,8 @@ EMBED_MODEL = "nomic-embed-text"
 def embed(text):
     response = requests.post(
         OLLAMA_URL + "/api/embed",
-        json={"model": EMBED_MODEL, "input": text},
+        json={"model": EMBED_MODEL, "input": text, "keep_alive": "30m"},
+        timeout=30,
     )
     response.raise_for_status()
     return response.json()["embeddings"][0]
@@ -32,13 +33,3 @@ def retrieve(question, index, k=4):
     scored = [(cosine(q, chunk["vector"]), chunk) for chunk in index]
     scored.sort(key=lambda pair: pair[0], reverse=True)
     return scored[:k]
-
-if __name__ == "__main__":
-    from questions import QUESTIONS
-
-    index = build_index()
-    print(len(index), "chunks indexed")
-    for number, question in enumerate(QUESTIONS, start=1):
-        print(f"\nQ{number}: {question}")
-        for score, chunk in retrieve(question, index, k=5):
-            print(f"  {score:.3f}  {chunk['source']}  |  {chunk['section']}")
